@@ -43,8 +43,12 @@ function sender:Receive(mode, ...)
 		warn("Sender mode is nil")
 		return
 	end
-	if self.Mode:find("Function") and self.Invoked then
-		return self.Invoked(...)
+	if self.Mode:find("Function") then
+		if self.Invoked then
+			return self.Invoked(...)
+		end
+		warn("No invoke handler set for sender: " .. self.Name)
+		return
 	end
 	for _, func in pairs(self.Connections) do
 		task.spawn(func, ...)
@@ -56,9 +60,14 @@ function sender:Connect(func)
 end
 
 function sender:Disconnect(func)
-	if table.find(self.Connections, func) then
-		table.remove(self.Connections, table.find(self.Connections, func))
+	local index = table.find(self.Connections, func)
+	if index then
+		table.remove(self.Connections, index)
 	end
+end
+
+function sender:OnInvoke(func)
+	self.Invoked = func
 end
 
 function sender:FireServer(...)

@@ -54,7 +54,7 @@ for _, object in pairs(Objects:GetChildren()) do
 	end
 end
 
-if IsServer == false then
+if not IsServer then
 	task.spawn(function()
 		repeat task.wait() until game:IsLoaded() and GetLength(EasyNet.Senders) > EasyNet.REMOTE_THRESHOLD+1
 		EasyNet.getSender("_NETWORK"):FireServer()
